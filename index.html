@@ -839,7 +839,7 @@
       off.height = height;
       const octx = off.getContext('2d');
 
-      const lines = width < 560 ? ['iyi ki varsın', 'paytağım'] : ['iyi ki varsın paytağım'];
+      const lines = width < 560 ? ['İyi Ki Varsın', 'Paytağım'] : ['İyi Ki Varsın Paytağım'];
       const fontSize = width < 560 ? Math.max(38, Math.floor(width * 0.11)) : Math.min(82, Math.floor(width * 0.068));
 
       octx.fillStyle = '#fff';
@@ -878,7 +878,7 @@
       heartFinale.classList.add('active');
       heartFinale.setAttribute('aria-hidden', 'false');
 
-      const palette = ['#ffffff', '#4da6ff', '#ff3b4f'];
+      const palette = ['#ffffff', '#ffffff', '#ffffff'];
       const targets = getTextTargets(w, h);
       const startX = w / 2;
       const startY = h / 2;
