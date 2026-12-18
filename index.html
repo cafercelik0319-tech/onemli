@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>19 Aralık • Sana Mavi Güller</title>
+  <style>
+    :root {
+      --bg-dark: #070d1f;
+      --bg-mid: #0e1b3d;
+      --card-bg: rgba(14, 24, 52, 0.88);
+      --accent: #4aa3ff;
+      --accent-soft: #9ed0ff;
+      --text-main: #eef5ff;
+      --text-muted: #a8c2e8;
+      --border: rgba(120, 175, 255, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at top, #183066 0%, var(--bg-mid) 45%, var(--bg-dark) 100%);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 60px;
+      position: relative;
+    }
+
+    /* Arka plan yıldızlar */
+    .stars, .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle var(--d) infinite ease-in-out alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.2; transform: scale(0.8); }
+      to { opacity: 0.95; transform: scale(1.25); }
+    }
+
+    .particle {
+      position: absolute;
+      bottom: -10px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(130, 195, 255, 0.65);
+      box-shadow: 0 0 10px rgba(80, 165, 255, 0.8);
+      animation: floatUp var(--d) linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      15% { opacity: 0.8; }
+      85% { opacity: 0.6; }
+      100% { transform: translateY(-105vh) translateX(var(--x)); opacity: 0; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    header {
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-soft);
+      background: rgba(74, 163, 255, 0.14);
+      border: 1px solid rgba(120, 185, 255, 0.35);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: clamp(1.7rem, 4vw, 2.3rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-shadow: 0 4px 20px rgba(64, 145, 255, 0.35);
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      font-size: 0.96rem;
+      color: var(--text-muted);
+    }
+
+    /* Buket Sahnesi */
+    .bouquet-stage {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .bouquet-svg {
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.45));
+      animation: gentleSway 6s ease-in-out infinite;
+    }
+
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(-1deg) translateY(0); }
+      50% { transform: rotate(1deg) translateY(-4px); }
+    }
+
+    /* Mühürlü Not Kartı */
+    .note-trigger {
+      margin-top: -34px;
+      position: relative;
+      z-index: 5;
+      background: linear-gradient(145deg, #f3f8ff, #d9e9ff);
+      color: #0e244d;
+      border: 2px solid rgba(74, 163, 255, 0.55);
+      border-radius: 16px;
+      padding: 14px 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), 0 0 22px rgba(74, 163, 255, 0.3);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .note-trigger:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48), 0 0 30px rgba(74, 163, 255, 0.5);
+    }
+
+    .wax-seal {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #6cb8ff, #1e5fd6 65%, #0d3278 100%);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      color: #fff;
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.4), 0 4px 10px rgba(13, 50, 120, 0.5);
+      flex-shrink: 0;
+    }
+
+    .trigger-text {
+      text-align: left;
+      line-height: 1.3;
+    }
+
+    .trigger-text strong {
+      display: block;
+      font-size: 0.98rem;
+      color: #0a2046;
+    }
+
+    .trigger-text span {
+      font-size: 0.8rem;
+      color: #2f558e;
+    }
+
+    /* Açılır Mektup Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 9, 22, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, rgba(16, 28, 60, 0.98), rgba(10, 19, 43, 0.98));
+      border: 1px solid rgba(130, 190, 255, 0.35);
+      border-radius: 22px;
+      padding: 28px 26px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(60, 145, 255, 0.18);
+      transform: translateY(24px) scale(0.96);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .modal-overlay.open .letter-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .close-btn {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #d8e9ff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s;
+    }
+
+    .close-btn:hover {
+      background: rgba(74, 163, 255, 0.3);
+    }
+
+    .letter-header {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .letter-date {
+      font-size: 0.82rem;
+      color: var(--accent-soft);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .letter-title {
+      margin-top: 6px;
+      font-size: 1.45rem;
+      color: #fff;
+    }
+
+    .letter-body {
+      font-size: 1.01rem;
+      line-height: 1.82;
+      color: #e6f0ff;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .letter-sign {
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(130, 190, 255, 0.28);
+      text-align: right;
+      color: var(--accent-soft);
+      font-weight: 600;
+      font-size: 1.02rem;
+    }
+
+    /* Cevap / Not Bırakma Alanı */
+    .reply-section {
+      margin-top: 24px;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(7, 14, 34, 0.65);
+      border: 1px solid rgba(110, 175, 255, 0.25);
+    }
+
+    .reply-section h3 {
+      font-size: 1rem;
+      color: var(--accent-soft);
+      margin-bottom: 6px;
+    }
+
+    .reply-section p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      resize: vertical;
+      border-radius: 12px;
+      border: 1px solid rgba(120, 185, 255, 0.35);
+      background: rgba(16, 28, 60, 0.85);
+      color: #fff;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(74, 163, 255, 0.22);
+    }
+
+    .reply-actions {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b94ff, #1b5cd9);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(32, 108, 255, 0.35);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e4efff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-wa {
+      background: #1ea952;
+      color: #fff;
+    }
+
+    .saved-notes {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .note-item {
+      background: rgba(24, 44, 92, 0.65);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .note-item-text {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: #f0f6ff;
+      white-space: pre-wrap;
+    }
+
+    .note-item-meta {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .mini-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      border-radius: 6px;
+    }
+
+    /* Konfeti / Kalp patlaması */
+    .confetti {
+      position: fixed;
+      font-size: 1.2rem;
+      pointer-events: none;
+      z-index: 40;
+      animation: burst 1.4s ease-out forwards;
+    }
+
+    @keyframes burst {
+      0% { transform: translate(0, 0) scale(0.7); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(var(--r)) scale(1.25); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+  <div class="particles" id="particles"></div>
+
+  <main class="container">
+    <header>
+      <div class="badge">19 Aralık • Yıl Dönümümüz</div>
+      <h1>İyi Ki Benimlesin, Beyzanur 💙</h1>
+      <p class="subtitle">Sana solmayan mavi güller getirdim. Üzerindeki nota dokun...</p>
+    </header>
+
+    <section class="bouquet-stage">
+      <!-- Katmanlı SVG Mavi Gül Buketi -->
+      <svg class="bouquet-svg" viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mavi gül buketi">
+        <defs>
+          <radialGradient id="roseDark" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#4da3ff"/>
+            <stop offset="55%" stop-color="#1952bd"/>
+            <stop offset="100%" stop-color="#0b2463"/>
+          </radialGradient>
+          <radialGradient id="roseMid" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#87c8ff"/>
+            <stop offset="55%" stop-color="#2b74e8"/>
+            <stop offset="100%" stop-color="#10368c"/>
+          </radialGradient>
+          <radialGradient id="roseLight" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#d2ecff"/>
+            <stop offset="50%" stop-color="#58aaff"/>
+            <stop offset="100%" stop-color="#1e57c2"/>
+          </radialGradient>
+          <linearGradient id="paperLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#e3f0ff"/>
+            <stop offset="100%" stop-color="#9cbde8"/>
+          </linearGradient>
+          <linearGradient id="paperRight" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#d4e6ff"/>
+            <stop offset="100%" stop-color="#7fa4d9"/>
+          </linearGradient>
+          <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3a8b74"/>
+            <stop offset="100%" stop-color="#16453a"/>
+          </linearGradient>
+          <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#1b5fd6"/>
+            <stop offset="50%" stop-color="#69b8ff"/>
+            <stop offset="100%" stop-color="#1649a8"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Arka buket kağıdı -->
+        <polygon points="80,150 210,360 340,150 285,110 135,110" fill="#b4d0f5" opacity="0.9"/>
+
+        <!-- Yapraklar -->
+        <g fill="url(#leafGrad)">
+          <ellipse cx="120" cy="145" rx="34" ry="16" transform="rotate(-35 120 145)"/>
+          <ellipse cx="300" cy="145" rx="34" ry="16" transform="rotate(35 300 145)"/>
+          <ellipse cx="155" cy="105" rx="30" ry="14" transform="rotate(-55 155 105)"/>
+          <ellipse cx="265" cy="105" rx="30" ry="14" transform="rotate(55 265 105)"/>
+          <ellipse cx="210" cy="88" rx="32" ry="15" transform="rotate(-90 210 88)"/>
+          <ellipse cx="105" cy="190" rx="28" ry="13" transform="rotate(-15 105 190)"/>
+          <ellipse cx="315" cy="190" rx="28" ry="13" transform="rotate(15 315 190)"/>
+        </g>
+
+        <!-- Mavi Güller -->
+        <g id="roses-group"></g>
+
+        <!-- Ön buket kağıtları -->
+        <path d="M92,195 L210,390 L185,220 Z" fill="url(#paperLeft)"/>
+        <path d="M328,195 L210,390 L235,220 Z" fill="url(#paperRight)"/>
+        <path d="M135,225 L210,392 L285,225 Q210,250 135,225 Z" fill="#dbeaff" opacity="0.94"/>
+
+        <!-- Kurdele -->
+        <rect x="172" y="294" width="76" height="16" rx="8" fill="url(#ribbonGrad)"/>
+        <path d="M210,302 C180,275 148,295 162,320 C172,336 196,315 210,302 Z" fill="url(#ribbonGrad)"/>
+        <path d="M210,302 C240,275 272,295 258,320 C248,336 224,315 210,302 Z" fill="url(#ribbonGrad)"/>
+        <path d="M204,310 L182,368 L198,358 L210,312 Z" fill="#2c75ed"/>
+        <path d="M216,310 L238,368 L222,358 L210,312 Z" fill="#1e5bc4"/>
+        <circle cx="210" cy="302" r="9" fill="#85c8ff" stroke="#1b54b8" stroke-width="2"/>
+      </svg>
+
+      <!-- Tıklanabilir Mühürlü Not -->
+      <button class="note-trigger" id="openNoteBtn" type="button">
+        <span class="wax-seal">💙</span>
+        <span class="trigger-text">
+          <strong>Bana Tıkla • Sana Bir Notum Var</strong>
+          <span>19 Aralık Yıl Dönümümüz İçin...</span>
+        </span>
+      </button>
+    </section>
+  </main>
+
+  <!-- Açılır Mektup Penceresi -->
+  <div class="modal-overlay" id="noteModal" aria-hidden="true">
+    <article class="letter-card">
+      <button class="close-btn" id="closeNoteBtn" type="button" aria-label="Kapat">×</button>
+
+      <div class="letter-header">
+        <div class="letter-date">19 Aralık • İkinci Doğum Günüm</div>
+        <h2 class="letter-title">Hayatımın Anlamına... 💙🧿</h2>
+      </div>
+
+      <div class="letter-body">
+        <p>
+          Öncelikle bugün benim iki tane doğum günüm var; çok teşekkür ederim her anımda yanımda olduğun için, hayatımın anlamı.
+        </p>
+        <p>
+          Geçen sene bu gece benimle yola çıkmak için bir teklifte bulunmuştun ve o an sanki bütün yollar bize açıldı. Seninle yan yana yürümeye başladığım günden beri kalbim daha huzurlu, yarınlarım daha anlamlı. Bazen sadece sesini duymak, bazen tek bir tebessümün bile bütün yorgunluğumu alıp götürmeye yetiyor.
+        </p>
+        <p>
+          Çok çok zorlu yollardan geçtik, belki daha da zorlarından geçeceğiz ama elimi hiç bırakmadığın sürece içim hep rahat. Allah'ım bizi bu yollardan geçerken birbirimizin yanından hiç ayırmasın, bereketini ve huzurunu üzerimizden eksik etmesin aşkım. Her zorluğu birlikte göğüsleyip, her güzel anı birlikte çoğaltacağımıza bütün kalbimle inanıyorum.
+        </p>
+        <p>
+          Bu mavi güller solmaz sevgilim; tıpkı sana olan sevgim ve ilk günkü heyecanım gibi. Geçen sene bugün bana ettiğin o güzel teklif için sana ne kadar teşekkür etsem az. İyi ki varsın, iyi ki bana bu teklifi etmişsin, iyi ki hiç düşünmeden kabul etmişim...
+        </p>
+        <p>
+          Allah'ım bize daha nice güzel günler, yıllar ve hayallerimizi birlikte yaşayacağımız ömürler nasip eylesin inşallah. Yıl dönümümüz kutlu olsun bir tanem benim. 💖🧿
+        </p>
+
+        <div class="letter-sign">
+          Sonsuz sevgimle,<br/>
+          Cafer 💙
+        </div>
+      </div>
+
+      <!-- Cevap / Not Bırakma Bölümü -->
+      <section class="reply-section">
+        <h3>Sen de bana bir not bırakmak ister misin? 💌</h3>
+        <p>Buraya yazacağın not bu cihazda saklanır; istersen kopyalayıp veya tek tıkla WhatsApp'tan bana da gönderebilirsin.</p>
+        <textarea id="replyInput" placeholder="Duygularını veya cevabını buraya yazabilirsin..."></textarea>
+        <div class="reply-actions">
+          <button class="btn btn-primary" id="saveReplyBtn" type="button">Notu Bırak 💙</button>
+          <button class="btn btn-secondary" id="clearInputBtn" type="button">Temizle</button>
+        </div>
+
+        <div class="saved-notes" id="savedNotes"></div>
+      </section>
+    </article>
+  </div>
+
+  <script>
+    // Yıldızlar
+    const starsEl = document.getElementById('stars');
+    for (let i = 0; i < 90; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 2.4 + 0.8;
+      s.style.width = `${size}px`;
+      s.style.height = `${size}px`;
+      s.style.left = `${Math.random() * 100}%`;
+      s.style.top = `${Math.random() * 100}%`;
+      s.style.setProperty('--d', `${(Math.random() * 2.5 + 1.5).toFixed(2)}s`);
+      starsEl.appendChild(s);
+    }
+
+    // Süzülen ışık tanecikleri
+    const particlesEl = document.getElementById('particles');
+    for (let i = 0; i < 22; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.setProperty('--d', `${(Math.random() * 7 + 6).toFixed(2)}s`);
+      p.style.setProperty('--x', `${(Math.random() * 60 - 30).toFixed(0)}px`);
+      p.style.animationDelay = `${(Math.random() * 6).toFixed(2)}s`;
+      particlesEl.appendChild(p);
+    }
+
+    // Katmanlı Mavi Gülleri SVG içine çiz
+    const rosesGroup = document.getElementById('roses-group');
+    const rosePositions = [
+      { x: 210, y: 120, s: 1.05, grad: 'url(#roseMid)' },
+      { x: 155, y: 138, s: 0.96, grad: 'url(#roseDark)' },
+      { x: 265, y: 138, s: 0.96, grad: 'url(#roseDark)' },
+      { x: 122, y: 182, s: 0.92, grad: 'url(#roseLight)' },
+      { x: 298, y: 182, s: 0.92, grad: 'url(#roseLight)' },
+      { x: 178, y: 176, s: 1.08, grad: 'url(#roseLight)' },
+      { x: 242, y: 176, s: 1.08, grad: 'url(#roseMid)' },
+      { x: 210, y: 212, s: 1.0, grad: 'url(#roseDark)' },
+      { x: 158, y: 214, s: 0.88, grad: 'url(#roseMid)' },
+      { x: 262, y: 214, s: 0.88, grad: 'url(#roseMid)' }
+    ];
+
+    function createRoseSVG(cx, cy, scale, fillGrad) {
+      const ns = 'http://www.w3.org/2000/svg';
+      const g = document.createElementNS(ns, 'g');
+      g.setAttribute('transform', `translate(${cx}, ${cy}) scale(${scale})`);
+
+      // Dış yaprak katmanı
+      for (let i = 0; i < 6; i++) {
+        const angle = i * 60;
+        const p = document.createElementNS(ns, 'ellipse');
+        p.setAttribute('cx', 0);
+        p.setAttribute('cy', -17);
+        p.setAttribute('rx', 16);
+        p.setAttribute('ry', 13);
+        p.setAttribute('fill', fillGrad);
+        p.setAttribute('stroke', 'rgba(200,230,255,0.28)');
+        p.setAttribute('stroke-width', '0.9');
+        p.setAttribute('transform', `rotate(${angle})`);
+        g.appendChild(p);
+      }
+
+      // Orta yaprak katmanı
+      for (let i = 0; i < 5; i++) {
+        const angle = i * 72 + 20;
+        const p = document.createElementNS(ns, 'ellipse');
+        p.setAttribute('cx', 0);
+        p.setAttribute('cy', -10);
+        p.setAttribute('rx', 11.5);
+        p.setAttribute('ry', 9.5);
+        p.setAttribute('fill', fillGrad);
+        p.setAttribute('stroke', 'rgba(220,240,255,0.35)');
+        p.setAttribute('stroke-width', '0.8');
+        p.setAttribute('transform', `rotate(${angle})`);
+        g.appendChild(p);
+      }
+
+      // Merkez tomurcuk spirali
+      const core = document.createElementNS(ns, 'circle');
+      core.setAttribute('cx', 0);
+      core.setAttribute('cy', 0);
+      core.setAttribute('r', 8.5);
+      core.setAttribute('fill', '#103c96');
+      g.appendChild(core);
+
+      const swirl = document.createElementNS(ns, 'path');
+      swirl.setAttribute('d', 'M -3,-1 C -3,-5 4,-5 4,0 C 4,4 -2,6 -5,2');
+      swirl.setAttribute('fill', 'none');
+      swirl.setAttribute('stroke', '#bfe2ff');
+      swirl.setAttribute('stroke-width', '1.8');
+      swirl.setAttribute('stroke-linecap', 'round');
+      g.appendChild(swirl);
+
+      return g;
+    }
+
+    rosePositions.forEach(r => rosesGroup.appendChild(createRoseSVG(r.x, r.y, r.s, r.grad)));
+
+    // Modal kontrolü
+    const modal = document.getElementById('noteModal');
+    const openBtn = document.getElementById('openNoteBtn');
+    const closeBtn = document.getElementById('closeNoteBtn');
+
+    openBtn.addEventListener('click', () => {
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    });
+
+    closeBtn.addEventListener('click', () => {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    // Kalp / konfeti patlaması
+    function launchHearts(originEl) {
+      const rect = originEl.getBoundingClientRect();
+      const icons = ['💙', '💖', '🧿', '✨', '🌹'];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement('span');
+        el.className = 'confetti';
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = `${rect.left + rect.width / 2}px`;
+        el.style.top = `${rect.top + rect.height / 2}px`;
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 70 + Math.random() * 110;
+        el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--ty', `${Math.sin(angle) * dist - 40}px`);
+        el.style.setProperty('--r', `${Math.random() * 180 - 90}deg`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1450);
+      }
+    }
+
+    // Not kaydetme (localStorage)
+    const STORAGE_KEY = 'yildonumu_notlari_19aralik';
+    const replyInput = document.getElementById('replyInput');
+    const saveReplyBtn = document.getElementById('saveReplyBtn');
+    const clearInputBtn = document.getElementById('clearInputBtn');
+    const savedNotesEl = document.getElementById('savedNotes');
+
+    function loadNotes() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveNotes(notes) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+    }
+
+    function renderNotes() {
+      const notes = loadNotes();
+      savedNotesEl.innerHTML = '';
+      notes.forEach((n, idx) => {
+        const item = document.createElement('div');
+        item.className = 'note-item';
+
+        const textDiv = document.createElement('div');
+        textDiv.className = 'note-item-text';
+        textDiv.textContent = n.text;
+
+        const meta = document.createElement('div');
+        meta.className = 'note-item-meta';
+
+        const dateSpan = document.createElement('span');
+        dateSpan.textContent = n.date;
+
+        const actions = document.createElement('div');
+        actions.className = 'mini-actions';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn btn-secondary mini-btn';
+        copyBtn.textContent = 'Kopyala';
+        copyBtn.addEventListener('click', () => {
+          navigator.clipboard?.writeText(n.text);
+          copyBtn.textContent = 'Kopyalandı ✓';
+          setTimeout(() => (copyBtn.textContent = 'Kopyala'), 1600);
+        });
+
+        const waBtn = document.createElement('button');
+        waBtn.type = 'button';
+        waBtn.className = 'btn btn-wa mini-btn';
+        waBtn.textContent = "WhatsApp'ta Gönder";
+        waBtn.addEventListener('click', () => {
+          const url = `https://wa.me/?text=${encodeURIComponent('19 Aralık notum 💙:\n' + n.text)}`;
+          window.open(url, '_blank');
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-secondary mini-btn';
+        delBtn.textContent = 'Sil';
+        delBtn.addEventListener('click', () => {
+          const updated = loadNotes().filter((_, i) => i !== idx);
+          saveNotes(updated);
+          renderNotes();
+        });
+
+        actions.append(copyBtn, waBtn, delBtn);
+        meta.append(dateSpan, actions);
+        item.append(textDiv, meta);
+        savedNotesEl.appendChild(item);
+      });
+    }
+
+    saveReplyBtn.addEventListener('click', () => {
+      const text = replyInput.value.trim();
+      if (!text) return;
+      const notes = loadNotes();
+      const now = new Date().toLocaleString('tr-TR', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+      notes.unshift({ text, date: now });
+      saveNotes(notes);
+      replyInput.value = '';
+      renderNotes();
+      launchHearts(saveReplyBtn);
+    });
+
+    clearInputBtn.addEventListener('click', () => {
+      replyInput.value = '';
+    });
+
+    renderNotes();
+  </script>
+</body>
+</html>
