@@ -24,7 +24,7 @@
     }
 
     body {
-      min-height: 100vh;
+      min-height: 125vh;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       color: var(--text-main);
       background: radial-gradient(circle at top, #293e2e 0%, var(--bg-mid) 48%, var(--bg-dark) 100%);
@@ -32,12 +32,11 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 24px 16px 60px;
+      justify-content: flex-start;
+      padding: 36px 16px 110px;
       position: relative;
     }
 
-    /* Arka plan yıldızlar ve kar/ışıltı tanecikleri */
     .stars, .particles {
       position: fixed;
       inset: 0;
@@ -116,7 +115,6 @@
       color: var(--text-muted);
     }
 
-    /* Buket Sahnesi */
     .bouquet-stage {
       position: relative;
       width: 100%;
@@ -139,7 +137,6 @@
       50% { transform: rotate(1deg) translateY(-4px); }
     }
 
-    /* Mühürlü Not Kartı */
     .note-trigger {
       margin-top: -34px;
       position: relative;
@@ -189,6 +186,20 @@
     .trigger-text span {
       font-size: 0.8rem;
       color: #7d363e;
+    }
+
+    .scroll-hint {
+      margin-top: 28px;
+      font-size: 0.88rem;
+      color: var(--gold);
+      opacity: 0.85;
+      animation: bounceHint 2s infinite;
+      text-align: center;
+    }
+
+    @keyframes bounceHint {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
     }
 
     /* Açılır Mektup Modal */
@@ -414,7 +425,6 @@
       border-radius: 6px;
     }
 
-    /* Konfeti / Kalp patlaması */
     .confetti {
       position: fixed;
       font-size: 1.2rem;
@@ -427,6 +437,92 @@
       0% { transform: translate(0, 0) scale(0.7); opacity: 1; }
       100% { transform: translate(var(--tx), var(--ty)) rotate(var(--r)) scale(1.25); opacity: 0; }
     }
+
+    /* En Alta İnince Açılan Kalp Birleşme Finali */
+    .heart-finale {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 15, 13, 0.62);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+      overflow: hidden;
+    }
+
+    .heart-finale.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .finale-heart {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      font-size: 1.65rem;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.45));
+    }
+
+    .finale-message {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 22px 30px;
+      border-radius: 22px;
+      background: rgba(16, 24, 20, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 45px rgba(224, 62, 77, 0.45), 0 0 70px rgba(74, 163, 255, 0.28);
+      transform: scale(0.45);
+      opacity: 0;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    .finale-message.show {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .finale-message h2 {
+      font-size: clamp(1.9rem, 5.5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      background: linear-gradient(90deg, #ffffff 0%, #6eb8ff 35%, #ff4d5e 70%, #ffffff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 6px 28px rgba(255, 77, 94, 0.25);
+    }
+
+    .finale-hearts-row {
+      margin-top: 8px;
+      font-size: 1.5rem;
+      letter-spacing: 0.25em;
+    }
+
+    .finale-close {
+      margin-top: 18px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      transition: background 0.2s;
+    }
+
+    .finale-close:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
   </style>
 </head>
 <body>
@@ -436,12 +532,11 @@
   <main class="container">
     <header>
       <div class="badge">19 Aralık • Yıl Dönümümüz</div>
-      <h1>İyi Ki Benimlesin, Beyzanur ❤️</h1>
+      <h1>İyi Ki Benimlesin, Beyza'm ❤️</h1>
       <p class="subtitle">Sana şans ve bereket getirsin diye kokina getirdim. Üzerindeki nota dokun...</p>
     </header>
 
     <section class="bouquet-stage">
-      <!-- Katmanlı SVG Kokina Buketi -->
       <svg class="bouquet-svg" viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kokina buketi">
         <defs>
           <radialGradient id="berryRed" cx="35%" cy="30%" r="70%">
@@ -472,19 +567,14 @@
           </linearGradient>
         </defs>
 
-        <!-- Arka kraft/krem buket kağıdı -->
         <polygon points="75,155 210,365 345,155 290,108 130,108" fill="#cbb696" opacity="0.92"/>
-
-        <!-- Kokina dalları ve yeşil yapraklar JS ile doldurulacak -->
         <g id="kokina-foliage"></g>
         <g id="kokina-berries"></g>
 
-        <!-- Ön buket kağıtları -->
         <path d="M90,198 L210,390 L185,222 Z" fill="url(#paperLeft)"/>
         <path d="M330,198 L210,390 L235,222 Z" fill="url(#paperRight)"/>
         <path d="M135,226 L210,392 L285,226 Q210,252 135,226 Z" fill="#f3e9d8" opacity="0.96"/>
 
-        <!-- Kırmızı saten kurdele -->
         <rect x="172" y="294" width="76" height="16" rx="8" fill="url(#ribbonRed)"/>
         <path d="M210,302 C180,275 148,295 162,320 C172,336 196,315 210,302 Z" fill="url(#ribbonRed)"/>
         <path d="M210,302 C240,275 272,295 258,320 C248,336 224,315 210,302 Z" fill="url(#ribbonRed)"/>
@@ -493,7 +583,6 @@
         <circle cx="210" cy="302" r="9" fill="#ff5e6c" stroke="#7d0d17" stroke-width="2"/>
       </svg>
 
-      <!-- Tıklanabilir Mühürlü Not -->
       <button class="note-trigger" id="openNoteBtn" type="button">
         <span class="wax-seal">❤️</span>
         <span class="trigger-text">
@@ -501,12 +590,14 @@
           <span>19 Aralık Yıl Dönümümüz İçin...</span>
         </span>
       </button>
+
+      <p class="scroll-hint">⬇️ En aşağı inersen sana küçük bir sürprizim daha var 🤍💙❤️</p>
     </section>
   </main>
 
   <!-- Açılır Mektup Penceresi -->
   <div class="modal-overlay" id="noteModal" aria-hidden="true">
-    <article class="letter-card">
+    <article class="letter-card" id="letterCard">
       <button class="close-btn" id="closeNoteBtn" type="button" aria-label="Kapat">×</button>
 
       <div class="letter-header">
@@ -537,7 +628,6 @@
         </div>
       </div>
 
-      <!-- Cevap / Not Bırakma Bölümü -->
       <section class="reply-section">
         <h3>Sen de bana bir not bırakmak ister misin? 💌</h3>
         <p>Buraya yazacağın not bu cihazda saklanır; istersen kopyalayıp veya tek tıkla WhatsApp'tan bana da gönderebilirsin.</p>
@@ -550,6 +640,16 @@
         <div class="saved-notes" id="savedNotes"></div>
       </section>
     </article>
+  </div>
+
+  <!-- En Alta İnince Açılan Kalp Birleşme Finali -->
+  <div class="heart-finale" id="heartFinale" aria-hidden="true">
+    <div id="finaleHeartsLayer"></div>
+    <div class="finale-message" id="finaleMessage">
+      <h2>iyi ki varsın paytağım</h2>
+      <div class="finale-hearts-row">🤍 💙 ❤️</div>
+      <button class="finale-close" id="finaleCloseBtn" type="button">Tekrar Gizle</button>
+    </div>
   </div>
 
   <script>
@@ -584,7 +684,6 @@
     const foliageGroup = document.getElementById('kokina-foliage');
     const berriesGroup = document.getElementById('kokina-berries');
 
-    // Dallar
     const stems = [
       'M210,270 Q175,180 130,115',
       'M210,270 Q190,170 175,90',
@@ -604,7 +703,6 @@
       foliageGroup.appendChild(path);
     });
 
-    // Sivri kokina yaprakları
     const leaves = [
       [135, 130, -55, 1.0, 'url(#leafDark)'],
       [158, 108, -32, 0.95, 'url(#leafMid)'],
@@ -646,7 +744,6 @@
       foliageGroup.appendChild(g);
     });
 
-    // Parlak kırmızı kokina meyve salkımları
     const clusters = [
       { x: 210, y: 122, r: 9 },
       { x: 162, y: 138, r: 8.5 },
@@ -660,9 +757,7 @@
       { x: 254, y: 212, r: 7.5 }
     ];
 
-    const offsets = [
-      [0, 0], [-10, -6], [10, -6], [-8, 8], [8, 8], [0, -13]
-    ];
+    const offsets = [[0, 0], [-10, -6], [10, -6], [-8, 8], [8, 8], [0, -13]];
 
     clusters.forEach(c => {
       offsets.forEach(([ox, oy], i) => {
@@ -685,6 +780,7 @@
 
     // Modal kontrolü
     const modal = document.getElementById('noteModal');
+    const letterCard = document.getElementById('letterCard');
     const openBtn = document.getElementById('openNoteBtn');
     const closeBtn = document.getElementById('closeNoteBtn');
 
@@ -705,10 +801,10 @@
       }
     });
 
-    // Kalp / konfeti patlaması
+    // Not bırakınca küçük kalp patlaması
     function launchHearts(originEl) {
       const rect = originEl.getBoundingClientRect();
-      const icons = ['❤️', '💖', '🧿', '✨', '🌿'];
+      const icons = ['🤍', '💙', '❤️', '✨'];
       for (let i = 0; i < 18; i++) {
         const el = document.createElement('span');
         el.className = 'confetti';
@@ -820,6 +916,82 @@
     });
 
     renderNotes();
+
+    // En alta inince beyaz, mavi, kırmızı kalplerin fırlayıp dağılması ve "iyi ki varsın paytağım" cümlesinde birleşmesi
+    const heartFinale = document.getElementById('heartFinale');
+    const finaleHeartsLayer = document.getElementById('finaleHeartsLayer');
+    const finaleMessage = document.getElementById('finaleMessage');
+    const finaleCloseBtn = document.getElementById('finaleCloseBtn');
+    let finaleTriggered = false;
+
+    function triggerHeartFinale() {
+      if (finaleTriggered) return;
+      finaleTriggered = true;
+
+      heartFinale.classList.add('active');
+      heartFinale.setAttribute('aria-hidden', 'false');
+      finaleHeartsLayer.innerHTML = '';
+      finaleMessage.classList.remove('show');
+
+      const colors = ['🤍', '💙', '❤️'];
+      const hearts = [];
+      const count = 42;
+
+      for (let i = 0; i < count; i++) {
+        const h = document.createElement('span');
+        h.className = 'finale-heart';
+        h.textContent = colors[i % colors.length];
+        finaleHeartsLayer.appendChild(h);
+        hearts.push(h);
+      }
+
+      // 1. Aşama: Ortalığa fırlayıp dağıl
+      requestAnimationFrame(() => {
+        hearts.forEach((h, i) => {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const dist = Math.min(window.innerWidth, window.innerHeight) * (0.28 + Math.random() * 0.28);
+          const tx = Math.cos(angle) * dist;
+          const ty = Math.sin(angle) * dist;
+          const rot = Math.random() * 360 - 180;
+          h.style.opacity = '1';
+          h.style.transform = `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) rotate(${rot}deg) scale(${0.95 + Math.random() * 0.6})`;
+        });
+      });
+
+      // 2. Aşama: Hepsi merkezde birleşsin ve cümle ortaya çıksın
+      setTimeout(() => {
+        hearts.forEach((h) => {
+          h.style.transform = 'translate(-50%, -50%) scale(0.35)';
+          h.style.opacity = '0';
+        });
+        finaleMessage.classList.add('show');
+      }, 1150);
+    }
+
+    finaleCloseBtn.addEventListener('click', () => {
+      heartFinale.classList.remove('active');
+      heartFinale.setAttribute('aria-hidden', 'true');
+      finaleMessage.classList.remove('show');
+      setTimeout(() => {
+        finaleTriggered = false;
+      }, 600);
+    });
+
+    // Ana sayfa en alta kaydırıldığında tetikle
+    window.addEventListener('scroll', () => {
+      const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+      if (nearBottom) {
+        triggerHeartFinale();
+      }
+    });
+
+    // Mektup penceresi en alta kaydırıldığında da tetikle
+    letterCard.addEventListener('scroll', () => {
+      const nearCardBottom = letterCard.scrollTop + letterCard.clientHeight >= letterCard.scrollHeight - 16;
+      if (nearCardBottom) {
+        triggerHeartFinale();
+      }
+    });
   </script>
 </body>
 </html>
