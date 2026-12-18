@@ -330,6 +330,7 @@
     document.getElementById('clearInputBtn').addEventListener('click', () => replyInput.value = '');
     renderNotes();
 
+    // Net yazı + etrafında/içinde dağılıp birleşen beyaz kalpler
     const heartFinale = document.getElementById('heartFinale');
     const canvas = document.getElementById('heartCanvas');
     const ctx = canvas.getContext('2d', { alpha: false });
@@ -339,7 +340,8 @@
     let finaleTriggered = false;
     let hearts = [];
 
-    function drawMiniHeart(x, y, size) {
+    function drawMiniHeart(x, y, size, alpha) {
+      ctx.globalAlpha = alpha;
       ctx.beginPath();
       const s = size;
       ctx.moveTo(x, y + s * 0.35);
@@ -350,51 +352,11 @@
       ctx.fill();
     }
 
-    function getTextTargets(width, height) {
-      const off = document.createElement('canvas');
-      off.width = width;
-      off.height = height;
-      const octx = off.getContext('2d');
-
-      const isMobile = width < 560;
-      const lines = isMobile ? ['İyi Ki Varsın', 'Paytağım'] : ['İyi Ki Varsın Paytağım'];
-      const fontSize = isMobile
-        ? Math.max(44, Math.min(62, Math.floor(width * 0.128)))
-        : Math.min(94, Math.floor(width * 0.074));
-
-      octx.fillStyle = '#ffffff';
-      octx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
-      octx.textAlign = 'center';
-      octx.textBaseline = 'middle';
-
-      const centerY = height * 0.48;
-      if (lines.length === 2) {
-        const gap = fontSize * 1.18;
-        octx.fillText(lines[0], width / 2, centerY - gap * 0.5);
-        octx.fillText(lines[1], width / 2, centerY + gap * 0.5);
-      } else {
-        octx.fillText(lines[0], width / 2, centerY);
-      }
-
-      const data = octx.getImageData(0, 0, width, height).data;
-      const step = 9;
-      const targets = [];
-
-      for (let y = 0; y < height; y += step) {
-        for (let x = 0; x < width; x += step) {
-          if (data[(y * width + x) * 4 + 3] > 140) {
-            targets.push({ x, y });
-          }
-        }
-      }
-      return { targets, isMobile };
-    }
-
     function startHeartFinale() {
       if (finaleTriggered) return;
       finaleTriggered = true;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = window.innerWidth;
       const h = window.innerHeight;
       canvas.width = Math.floor(w * dpr);
@@ -404,18 +366,25 @@
       heartFinale.classList.add('active');
       heartFinale.setAttribute('aria-hidden', 'false');
 
-      const { targets, isMobile } = getTextTargets(w, h);
-      const startX = w / 2;
-      const startY = h * 0.48;
-      const size = isMobile ? 4.1 : 4.5;
+      const isMobile = w < 560;
+      const centerX = w / 2;
+      const centerY = h * 0.47;
+      const count = isMobile ? 75 : 110;
 
-      hearts = targets.map((t) => {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 11 + Math.random() * 18;
+      hearts = Array.from({ length: count }, (_, i) => {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+        const speed = 10 + Math.random() * 18;
+        const ringRx = isMobile ? w * 0.38 : Math.min(w * 0.34, 340);
+        const ringRy = isMobile ? 128 : 112;
         return {
-          x: startX, y: startY,
-          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-          tx: t.x, ty: t.y
+          x: centerX,
+          y: centerY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          tx: centerX + Math.cos(angle) * ringRx * (0.75 + Math.random() * 0.35),
+          ty: centerY + Math.sin(angle) * ringRy * (0.75 + Math.random() * 0.35),
+          size: 4 + Math.random() * 4.5,
+          phase: Math.random() * Math.PI * 2
         };
       });
 
@@ -427,14 +396,15 @@
         lastTime = now;
         const elapsed = now - startTime;
 
+        ctx.globalAlpha = 1;
         ctx.fillStyle = '#090e0b';
         ctx.fillRect(0, 0, w, h);
 
-        ctx.fillStyle = '#ffffff';
-        const gathering = elapsed > 620;
-        const pull = 1 - Math.pow(1 - 0.23, dt);
-        const damp = Math.pow(0.93, dt);
+        const gathering = elapsed > 550;
+        const pull = 1 - Math.pow(1 - 0.16, dt);
+        const damp = Math.pow(0.92, dt);
 
+        ctx.fillStyle = '#ffffff';
         for (let i = 0; i < hearts.length; i++) {
           const p = hearts[i];
           if (!gathering) {
@@ -443,10 +413,29 @@
             p.vx *= damp;
             p.vy *= damp;
           } else {
+            const floatY = Math.sin(now * 0.003 + p.phase) * 5;
             p.x += (p.tx - p.x) * pull;
-            p.y += (p.ty - p.y) * pull;
+            p.y += (p.ty + floatY - p.y) * pull;
           }
-          drawMiniHeart(p.x, p.y - size * 0.6, size);
+          drawMiniHeart(p.x, p.y - p.size * 0.6, p.size, 0.85);
+        }
+
+        // Net, okunaklı "İyi Ki Varsın Paytağım" yazısı
+        const textAlpha = Math.min(1, Math.max(0, (elapsed - 650) / 450));
+        if (textAlpha > 0) {
+          ctx.globalAlpha = textAlpha;
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const fontSize = isMobile ? Math.min(44, Math.floor(w * 0.105)) : Math.min(64, Math.floor(w * 0.055));
+          ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
+
+          if (isMobile) {
+            ctx.fillText('İyi Ki Varsın', centerX, centerY - fontSize * 0.65);
+            ctx.fillText('Paytağım', centerX, centerY + fontSize * 0.65);
+          } else {
+            ctx.fillText('İyi Ki Varsın Paytağım', centerX, centerY);
+          }
         }
 
         animId = requestAnimationFrame(animate);
@@ -460,6 +449,7 @@
       if (animId) cancelAnimationFrame(animId);
       heartFinale.classList.remove('active');
       heartFinale.setAttribute('aria-hidden', 'true');
+      ctx.globalAlpha = 1;
       ctx.fillStyle = '#090e0b';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       setTimeout(() => { finaleTriggered = false; }, 500);
