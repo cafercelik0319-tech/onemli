@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>19 Aralık • Sana Kokina Buketi</title>
+  <style>
+    :root {
+      --bg-dark: #101712;
+      --bg-mid: #1a281e;
+      --accent: #e03e4d;
+      --accent-soft: #ff99a2;
+      --gold: #f0c975;
+      --text-main: #f7f4ef;
+      --text-muted: #c4bfb5;
+      --border: rgba(240, 201, 117, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 125vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at top, #293e2e 0%, var(--bg-mid) 48%, var(--bg-dark) 100%);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 36px 16px 110px;
+      position: relative;
+    }
+
+    .stars, .particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .star {
+      position: absolute; background: #fff8e7; border-radius: 50%;
+      animation: twinkle var(--d) infinite ease-in-out alternate;
+    }
+    @keyframes twinkle { from { opacity: 0.2; transform: scale(0.8); } to { opacity: 0.95; transform: scale(1.25); } }
+    .particle {
+      position: absolute; bottom: -10px; width: 4px; height: 4px; border-radius: 50%;
+      background: rgba(240, 201, 117, 0.7); animation: floatUp var(--d) linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      15% { opacity: 0.85; } 85% { opacity: 0.6; }
+      100% { transform: translateY(-105vh) translateX(var(--x)); opacity: 0; }
+    }
+
+    .container { position: relative; z-index: 2; width: 100%; max-width: 720px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    header { text-align: center; }
+    .badge {
+      display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 0.8rem;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold);
+      background: rgba(224, 62, 77, 0.16); border: 1px solid rgba(240, 201, 117, 0.38); margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 700; text-shadow: 0 4px 20px rgba(224, 62, 77, 0.35); }
+    .subtitle { margin-top: 6px; font-size: 0.96rem; color: var(--text-muted); }
+
+    .bouquet-stage { position: relative; width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; margin-top: 4px; }
+    .bouquet-svg { width: 100%; height: auto; animation: gentleSway 6s ease-in-out infinite; }
+    @keyframes gentleSway { 0%, 100% { transform: rotate(-1deg) translateY(0); } 50% { transform: rotate(1deg) translateY(-4px); } }
+
+    .note-trigger {
+      margin-top: -34px; position: relative; z-index: 5;
+      background: linear-gradient(145deg, #fffaf2, #f1e3cf); color: #3a1a1d;
+      border: 2px solid rgba(210, 62, 77, 0.55); border-radius: 16px; padding: 14px 22px;
+      cursor: pointer; display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4); transition: transform 0.25s ease;
+    }
+    .note-trigger:hover { transform: translateY(-4px) scale(1.02); }
+    .wax-seal {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff6b78, #c41e2e 65%, #780d18 100%);
+      display: grid; place-items: center; font-size: 1.15rem; color: #fff; flex-shrink: 0;
+    }
+    .trigger-text { text-align: left; line-height: 1.3; }
+    .trigger-text strong { display: block; font-size: 0.98rem; color: #361418; }
+    .trigger-text span { font-size: 0.8rem; color: #7d363e; }
+
+    .scroll-hint { margin-top: 28px; font-size: 0.88rem; color: var(--gold); opacity: 0.85; animation: bounceHint 2s infinite; text-align: center; }
+    @keyframes bounceHint { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(10, 14, 11, 0.84);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+      z-index: 20; opacity: 0; pointer-events: none; transition: opacity 0.28s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .letter-card {
+      width: 100%; max-width: 620px; max-height: 88vh; overflow-y: auto;
+      background: linear-gradient(180deg, rgba(28, 38, 31, 0.98), rgba(18, 25, 20, 0.98));
+      border: 1px solid rgba(240, 201, 117, 0.32); border-radius: 22px; padding: 28px 26px 26px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65); transform: translateY(20px) scale(0.97);
+      transition: transform 0.3s ease; position: relative;
+    }
+    .modal-overlay.open .letter-card { transform: translateY(0) scale(1); }
+    .close-btn {
+      position: sticky; top: 0; float: right; background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16); color: #f3ece1; width: 34px; height: 34px;
+      border-radius: 50%; cursor: pointer; font-size: 1.1rem; display: grid; place-items: center;
+    }
+    .letter-header { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .letter-date { font-size: 0.82rem; color: var(--gold); letter-spacing: 0.06em; text-transform: uppercase; }
+    .letter-title { margin-top: 6px; font-size: 1.45rem; color: #fff; }
+    .letter-body { font-size: 1.01rem; line-height: 1.82; color: #f2ece3; display: flex; flex-direction: column; gap: 14px; }
+    .letter-sign { margin-top: 8px; padding-top: 14px; border-top: 1px dashed rgba(240, 201, 117, 0.3); text-align: right; color: var(--gold); font-weight: 600; font-size: 1.02rem; }
+
+    .reply-section { margin-top: 24px; padding: 18px; border-radius: 16px; background: rgba(12, 18, 14, 0.65); border: 1px solid rgba(240, 201, 117, 0.22); }
+    .reply-section h3 { font-size: 1rem; color: var(--accent-soft); margin-bottom: 6px; }
+    .reply-section p { font-size: 0.86rem; color: var(--text-muted); margin-bottom: 12px; }
+    textarea {
+      width: 100%; min-height: 100px; resize: vertical; border-radius: 12px;
+      border: 1px solid rgba(240, 201, 117, 0.3); background: rgba(24, 34, 27, 0.9);
+      color: #fff; padding: 12px 14px; font-family: inherit; font-size: 0.95rem; line-height: 1.5; outline: none;
+    }
+    .reply-actions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { border: none; border-radius: 10px; padding: 10px 16px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: linear-gradient(135deg, #e03e4d, #a81c2b); color: #fff; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.1); color: #f3ece1; border: 1px solid rgba(255, 255, 255, 0.16); }
+    .btn-wa { background: #1ea952; color: #fff; }
+    .saved-notes { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .note-item { background: rgba(34, 48, 38, 0.72); border-left: 3px solid var(--accent); border-radius: 10px; padding: 12px 14px; }
+    .note-item-text { font-size: 0.94rem; line-height: 1.55; color: #faf6f0; white-space: pre-wrap; }
+    .note-item-meta { margin-top: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.78rem; color: var(--text-muted); }
+    .mini-actions { display: flex; gap: 6px; }
+    .mini-btn { padding: 4px 10px; font-size: 0.76rem; border-radius: 6px; }
+
+    /* Tam opak, okunaklı kalp finali */
+    .heart-finale {
+      position: fixed; inset: 0; z-index: 60;
+      background: radial-gradient(circle at center, #142019 0%, #070b09 100%);
+      opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
+    }
+    .heart-finale.active { opacity: 1; pointer-events: auto; }
+    #heartCanvas { width: 100%; height: 100%; display: block; }
+    .finale-close {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.16); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35); padding: 10px 24px;
+      border-radius: 999px; cursor: pointer; font-size: 0.92rem; z-index: 62;
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+  <div class="particles" id="particles"></div>
+
+  <main class="container">
+    <header>
+      <div class="badge">19 Aralık • Yıl Dönümümüz</div>
+      <h1>İyi Ki Benimlesin, Beyzam ❤️</h1>
+      <p class="subtitle">Sana şans ve bereket getirsin diye kokina getirdim. Üzerindeki nota dokun...</p>
+    </header>
+
+    <section class="bouquet-stage">
+      <svg class="bouquet-svg" viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kokina buketi">
+        <defs>
+          <radialGradient id="berryRed" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ff6b78"/><stop offset="50%" stop-color="#d91e2e"/><stop offset="100%" stop-color="#7d0b16"/>
+          </radialGradient>
+          <linearGradient id="paperLeft" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f7efe2"/><stop offset="100%" stop-color="#d9c6aa"/></linearGradient>
+          <linearGradient id="paperRight" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#efe3d1"/><stop offset="100%" stop-color="#c9b292"/></linearGradient>
+          <linearGradient id="leafDark" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2e6b46"/><stop offset="100%" stop-color="#113320"/></linearGradient>
+          <linearGradient id="leafMid" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#438c5e"/><stop offset="100%" stop-color="#1b4d30"/></linearGradient>
+          <linearGradient id="ribbonRed" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#9e1422"/><stop offset="50%" stop-color="#e83f4f"/><stop offset="100%" stop-color="#87101c"/></linearGradient>
+        </defs>
+        <polygon points="75,155 210,365 345,155 290,108 130,108" fill="#cbb696" opacity="0.92"/>
+        <g id="kokina-foliage"></g>
+        <g id="kokina-berries"></g>
+        <path d="M90,198 L210,390 L185,222 Z" fill="url(#paperLeft)"/>
+        <path d="M330,198 L210,390 L235,222 Z" fill="url(#paperRight)"/>
+        <path d="M135,226 L210,392 L285,226 Q210,252 135,226 Z" fill="#f3e9d8" opacity="0.96"/>
+        <rect x="172" y="294" width="76" height="16" rx="8" fill="url(#ribbonRed)"/>
+        <path d="M210,302 C180,275 148,295 162,320 C172,336 196,315 210,302 Z" fill="url(#ribbonRed)"/>
+        <path d="M210,302 C240,275 272,295 258,320 C248,336 224,315 210,302 Z" fill="url(#ribbonRed)"/>
+        <path d="M204,310 L182,368 L198,358 L210,312 Z" fill="#c92434"/>
+        <path d="M216,310 L238,368 L222,358 L210,312 Z" fill="#9c1623"/>
+        <circle cx="210" cy="302" r="9" fill="#ff5e6c" stroke="#7d0d17" stroke-width="2"/>
+      </svg>
+
+      <button class="note-trigger" id="openNoteBtn" type="button">
+        <span class="wax-seal">❤️</span>
+        <span class="trigger-text">
+          <strong>Bana Tıkla • Sana Bir Notum Var</strong>
+          <span>19 Aralık Yıl Dönümümüz İçin...</span>
+        </span>
+      </button>
+
+      <p class="scroll-hint">⬇️ En aşağı inersen sana küçük bir sürprizim daha var 🤍</p>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="noteModal" aria-hidden="true">
+    <article class="letter-card" id="letterCard">
+      <button class="close-btn" id="closeNoteBtn" type="button" aria-label="Kapat">×</button>
+      <div class="letter-header">
+        <div class="letter-date">19 Aralık • İkinci Doğum Günüm</div>
+        <h2 class="letter-title">Hayatımın Anlamına... 💖🧿</h2>
+      </div>
+      <div class="letter-body">
+        <p>Öncelikle bugün benim iki tane doğum günüm var; çok teşekkür ederim her anımda yanımda olduğun için, hayatımın anlamı.</p>
+        <p>Geçen sene bu gece benimle yola çıkmak için bir teklifte bulunmuştun ve o an sanki bütün yollar bize açıldı. Seninle yan yana yürümeye başladığım günden beri kalbim daha huzurlu, yarınlarım daha anlamlı. Bazen sadece sesini duymak, bazen tek bir tebessümün bile bütün yorgunluğumu alıp götürmeye yetiyor.</p>
+        <p>Çok çok zorlu yollardan geçtik, belki daha da zorlarından geçeceğiz ama elimi hiç bırakmadığın sürece içim hep rahat. Allah'ım bizi bu yollardan geçerken birbirimizin yanından hiç ayırmasın, bereketini ve huzurunu üzerimizden eksik etmesin aşkım. Her zorluğu birlikte göğüsleyip, her güzel anı birlikte çoğaltacağımıza bütün kalbimle inanıyorum.</p>
+        <p>Bu kokina sana şans, bereket ve hep bizimle kalacak sıcak bir ömür getirsin sevgilim; tıpkı sana olan sevgim ve ilk günkü heyecanım gibi. Geçen sene bugün bana ettiğin o güzel teklif için sana ne kadar teşekkür etsem az. İyi ki varsın, iyi ki bana bu teklifi etmişsin, iyi ki hiç düşünmeden kabul etmişim...</p>
+        <p>Allah'ım bize daha nice güzel günler, yıllar ve hayallerimizi birlikte yaşayacağımız ömürler nasip eylesin inşallah. Yıl dönümümüz kutlu olsun bir tanem benim. 💖🧿</p>
+        <div class="letter-sign">Sonsuz sevgimle,<br/>Sevgilin ❤️</div>
+      </div>
+
+      <section class="reply-section">
+        <h3>Sen de bana bir not bırakmak ister misin? 💌</h3>
+        <p>Buraya yazacağın not bu cihazda saklanır; istersen kopyalayıp veya tek tıkla WhatsApp'tan bana da gönderebilirsin.</p>
+        <textarea id="replyInput" placeholder="Duygularını veya cevabını buraya yazabilirsin..."></textarea>
+        <div class="reply-actions">
+          <button class="btn btn-primary" id="saveReplyBtn" type="button">Notu Bırak ❤️</button>
+          <button class="btn btn-secondary" id="clearInputBtn" type="button">Temizle</button>
+        </div>
+        <div class="saved-notes" id="savedNotes"></div>
+      </section>
+    </article>
+  </div>
+
+  <div class="heart-finale" id="heartFinale" aria-hidden="true">
+    <canvas id="heartCanvas"></canvas>
+    <button class="finale-close" id="finaleCloseBtn" type="button">Kapat</button>
+  </div>
+
+  <script>
+    const starsEl = document.getElementById('stars');
+    for (let i = 0; i < 65; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 2.2 + 0.8;
+      s.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${(Math.random()*2.5+1.5).toFixed(2)}s`;
+      starsEl.appendChild(s);
+    }
+
+    const particlesEl = document.getElementById('particles');
+    for (let i = 0; i < 16; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.cssText = `left:${Math.random()*100}%;--d:${(Math.random()*7+6).toFixed(2)}s;--x:${(Math.random()*60-30).toFixed(0)}px;animation-delay:${(Math.random()*6).toFixed(2)}s`;
+      particlesEl.appendChild(p);
+    }
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const foliageGroup = document.getElementById('kokina-foliage');
+    const berriesGroup = document.getElementById('kokina-berries');
+
+    [
+      'M210,270 Q175,180 130,115','M210,270 Q190,170 175,90','M210,270 Q210,165 210,80',
+      'M210,270 Q230,170 245,92','M210,270 Q245,180 290,115','M210,270 Q150,200 105,165','M210,270 Q270,200 315,165'
+    ].forEach(d => {
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', d); path.setAttribute('stroke', '#193b25'); path.setAttribute('stroke-width', '4');
+      path.setAttribute('fill', 'none'); path.setAttribute('stroke-linecap', 'round');
+      foliageGroup.appendChild(path);
+    });
+
+    [
+      [135,130,-55,1,'url(#leafDark)'],[158,108,-32,.95,'url(#leafMid)'],[182,95,-18,1.05,'url(#leafDark)'],
+      [210,88,0,1.1,'url(#leafMid)'],[238,96,18,1.05,'url(#leafDark)'],[262,110,34,.95,'url(#leafMid)'],
+      [285,132,55,1,'url(#leafDark)'],[112,168,-72,.95,'url(#leafMid)'],[308,168,72,.95,'url(#leafMid)'],
+      [148,178,-40,1,'url(#leafDark)'],[272,178,40,1,'url(#leafDark)'],[185,148,-25,1,'url(#leafMid)'],
+      [235,148,25,1,'url(#leafMid)'],[210,135,-8,1,'url(#leafDark)'],[172,206,-30,.92,'url(#leafMid)'],
+      [248,206,30,.92,'url(#leafMid)'],[210,202,5,.95,'url(#leafDark)']
+    ].forEach(([x,y,rot,sc,fill]) => {
+      const g = document.createElementNS(ns, 'g');
+      g.setAttribute('transform', `translate(${x},${y}) rotate(${rot}) scale(${sc})`);
+      const leaf = document.createElementNS(ns, 'path');
+      leaf.setAttribute('d', 'M0,0 C-14,-14 -14,-42 0,-56 C14,-42 14,-14 0,0 Z');
+      leaf.setAttribute('fill', fill); leaf.setAttribute('stroke', 'rgba(130,200,150,0.22)'); leaf.setAttribute('stroke-width', '0.8');
+      g.appendChild(leaf);
+      foliageGroup.appendChild(g);
+    });
+
+    const offsets = [[0,0],[-10,-6],[10,-6],[-8,8],[8,8],[0,-13]];
+    [
+      {x:210,y:122,r:9},{x:162,y:138,r:8.5},{x:258,y:138,r:8.5},{x:132,y:175,r:8},{x:288,y:175,r:8},
+      {x:184,y:172,r:9},{x:236,y:172,r:9},{x:210,y:205,r:8.5},{x:166,y:212,r:7.5},{x:254,y:212,r:7.5}
+    ].forEach(c => {
+      offsets.forEach(([ox,oy],i) => {
+        const berry = document.createElementNS(ns, 'circle');
+        const radius = i === 0 ? c.r : c.r * (0.78 + (i % 2) * 0.1);
+        berry.setAttribute('cx', c.x + ox); berry.setAttribute('cy', c.y + oy); berry.setAttribute('r', radius);
+        berry.setAttribute('fill', 'url(#berryRed)');
+        berriesGroup.appendChild(berry);
+      });
+    });
+
+    const modal = document.getElementById('noteModal');
+    const letterCard = document.getElementById('letterCard');
+    document.getElementById('openNoteBtn').addEventListener('click', () => { modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); });
+    document.getElementById('closeNoteBtn').addEventListener('click', () => { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); });
+    modal.addEventListener('click', (e) => { if (e.target === modal) { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); } });
+
+    const STORAGE_KEY = 'yildonumu_kokina_notlari_19aralik';
+    const replyInput = document.getElementById('replyInput');
+    const savedNotesEl = document.getElementById('savedNotes');
+    const loadNotes = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } };
+    const saveNotes = (n) => localStorage.setItem(STORAGE_KEY, JSON.stringify(n));
+
+    function renderNotes() {
+      const notes = loadNotes();
+      savedNotesEl.innerHTML = '';
+      notes.forEach((n, idx) => {
+        const item = document.createElement('div'); item.className = 'note-item';
+        const textDiv = document.createElement('div'); textDiv.className = 'note-item-text'; textDiv.textContent = n.text;
+        const meta = document.createElement('div'); meta.className = 'note-item-meta';
+        const dateSpan = document.createElement('span'); dateSpan.textContent = n.date;
+        const actions = document.createElement('div'); actions.className = 'mini-actions';
+        const copyBtn = document.createElement('button'); copyBtn.type = 'button'; copyBtn.className = 'btn btn-secondary mini-btn'; copyBtn.textContent = 'Kopyala';
+        copyBtn.onclick = () => { navigator.clipboard?.writeText(n.text); copyBtn.textContent = 'Kopyalandı ✓'; setTimeout(() => copyBtn.textContent = 'Kopyala', 1600); };
+        const waBtn = document.createElement('button'); waBtn.type = 'button'; waBtn.className = 'btn btn-wa mini-btn'; waBtn.textContent = "WhatsApp'ta Gönder";
+        waBtn.onclick = () => window.open(`https://wa.me/?text=${encodeURIComponent('19 Aralık kokina notum ❤️:\n' + n.text)}`, '_blank');
+        const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'btn btn-secondary mini-btn'; delBtn.textContent = 'Sil';
+        delBtn.onclick = () => { saveNotes(loadNotes().filter((_, i) => i !== idx)); renderNotes(); };
+        actions.append(copyBtn, waBtn, delBtn); meta.append(dateSpan, actions); item.append(textDiv, meta); savedNotesEl.appendChild(item);
+      });
+    }
+
+    document.getElementById('saveReplyBtn').addEventListener('click', () => {
+      const text = replyInput.value.trim(); if (!text) return;
+      const notes = loadNotes();
+      notes.unshift({ text, date: new Date().toLocaleString('tr-TR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }) });
+      saveNotes(notes); replyInput.value = ''; renderNotes();
+    });
+    document.getElementById('clearInputBtn').addEventListener('click', () => replyInput.value = '');
+    renderNotes();
+
+    // Okunabilirlik ve DPR odaklı Kalp Finali
+    const heartFinale = document.getElementById('heartFinale');
+    const canvas = document.getElementById('heartCanvas');
+    const ctx = canvas.getContext('2d');
+    const finaleCloseBtn = document.getElementById('finaleCloseBtn');
+
+    let animId = null;
+    let finaleTriggered = false;
+    let hearts = [];
+
+    function drawMiniHeart(x, y, size, color) {
+      ctx.fillStyle = color;
+      ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+      ctx.lineWidth = Math.max(0.7, size * 0.22);
+      ctx.beginPath();
+      const top = size * 0.3;
+      ctx.moveTo(x, y + top);
+      ctx.bezierCurveTo(x, y, x - size, y, x - size, y + top);
+      ctx.bezierCurveTo(x - size, y + size * 0.72, x, y + size * 0.95, x, y + size * 1.2);
+      ctx.bezierCurveTo(x, y + size * 0.95, x + size, y + size * 0.72, x + size, y + top);
+      ctx.bezierCurveTo(x + size, y, x, y, x, y + top);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function getTextTargets(width, height) {
+      const off = document.createElement('canvas');
+      off.width = width;
+      off.height = height;
+      const octx = off.getContext('2d');
+
+      const isMobile = width < 560;
+      const lines = isMobile ? ['iyi ki varsın', 'paytağım'] : ['iyi ki varsın paytağım'];
+      const fontSize = isMobile
+        ? Math.max(46, Math.floor(width * 0.135))
+        : Math.min(96, Math.floor(width * 0.075));
+
+      octx.fillStyle = '#fff';
+      octx.font = `900 ${fontSize}px 'Segoe UI', system-ui, sans-serif`;
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+
+      if (lines.length === 2) {
+        octx.fillText(lines[0], width / 2, height / 2 - fontSize * 0.72);
+        octx.fillText(lines[1], width / 2, height / 2 + fontSize * 0.72);
+      } else {
+        octx.fillText(lines[0], width / 2, height / 2);
+      }
+
+      const data = octx.getImageData(0, 0, width, height).data;
+      const step = isMobile ? 9 : 8;
+      const targets = [];
+
+      for (let y = 0; y < height; y += step) {
+        for (let x = 0; x < width; x += step) {
+          if (data[(y * width + x) * 4 + 3] > 160) {
+            targets.push({ x, y });
+          }
+        }
+      }
+      return { targets, isMobile };
+    }
+
+    function startHeartFinale() {
+      if (finaleTriggered) return;
+      finaleTriggered = true;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      heartFinale.classList.add('active');
+      heartFinale.setAttribute('aria-hidden', 'false');
+
+      const palette = ['#ffffff', '#ffffff', '#ffffff'];
+      const { targets, isMobile } = getTextTargets(w, h);
+      const startX = w / 2;
+      const startY = h / 2;
+
+      hearts = targets.map((t, i) => {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 6 + Math.random() * 14;
+        return {
+          x: startX, y: startY,
+          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          tx: t.x, ty: t.y,
+          size: isMobile ? 2.5 : 3.4,
+          color: palette[i % palette.length]
+        };
+      });
+
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        ctx.clearRect(0, 0, w, h);
+
+        const gathering = elapsed > 900;
+        for (let i = 0; i < hearts.length; i++) {
+          const p = hearts[i];
+          if (!gathering) {
+            p.x += p.vx; p.y += p.vy;
+            p.vx *= 0.96; p.vy *= 0.96;
+          } else {
+            p.x += (p.tx - p.x) * 0.11;
+            p.y += (p.ty - p.y) * 0.11;
+          }
+          drawMiniHeart(p.x, p.y - p.size * 0.5, p.size, p.color);
+        }
+
+        animId = requestAnimationFrame(animate);
+      }
+
+      if (animId) cancelAnimationFrame(animId);
+      animId = requestAnimationFrame(animate);
+    }
+
+    finaleCloseBtn.addEventListener('click', () => {
+      if (animId) cancelAnimationFrame(animId);
+      heartFinale.classList.remove('active');
+      heartFinale.setAttribute('aria-hidden', 'true');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      setTimeout(() => { finaleTriggered = false; }, 500);
+    });
+
+    window.addEventListener('scroll', () => {
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) startHeartFinale();
+    });
+    letterCard.addEventListener('scroll', () => {
+      if (letterCard.scrollTop + letterCard.clientHeight >= letterCard.scrollHeight - 16) startHeartFinale();
+    });
+  </script>
+</body>
+</html>
