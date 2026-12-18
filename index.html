@@ -101,6 +101,7 @@
       border: 1px solid rgba(255, 255, 255, 0.16); color: #f3ece1; width: 34px; height: 34px;
       border-radius: 50%; cursor: pointer; font-size: 1.1rem; display: grid; place-items: center;
     }
+    .close-btn:hover { background: rgba(224, 62, 77, 0.35); }
     .letter-header { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
     .letter-date { font-size: 0.82rem; color: var(--gold); letter-spacing: 0.06em; text-transform: uppercase; }
     .letter-title { margin-top: 6px; font-size: 1.45rem; color: #fff; }
@@ -127,7 +128,7 @@
     .mini-actions { display: flex; gap: 6px; }
     .mini-btn { padding: 4px 10px; font-size: 0.76rem; border-radius: 6px; }
 
-    /* Tam opak, okunaklı kalp finali */
+    /* Tam opak, okunaklı beyaz kalp finali */
     .heart-finale {
       position: fixed; inset: 0; z-index: 60;
       background: radial-gradient(circle at center, #142019 0%, #070b09 100%);
@@ -329,7 +330,6 @@
     document.getElementById('clearInputBtn').addEventListener('click', () => replyInput.value = '');
     renderNotes();
 
-    // Okunabilirlik ve DPR odaklı Kalp Finali
     const heartFinale = document.getElementById('heartFinale');
     const canvas = document.getElementById('heartCanvas');
     const ctx = canvas.getContext('2d');
@@ -340,18 +340,19 @@
     let hearts = [];
 
     function drawMiniHeart(x, y, size, color) {
+      ctx.save();
       ctx.fillStyle = color;
-      ctx.strokeStyle = 'rgba(0,0,0,0.65)';
-      ctx.lineWidth = Math.max(0.7, size * 0.22);
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.35)';
+      ctx.shadowBlur = 4;
       ctx.beginPath();
-      const top = size * 0.3;
-      ctx.moveTo(x, y + top);
-      ctx.bezierCurveTo(x, y, x - size, y, x - size, y + top);
-      ctx.bezierCurveTo(x - size, y + size * 0.72, x, y + size * 0.95, x, y + size * 1.2);
-      ctx.bezierCurveTo(x, y + size * 0.95, x + size, y + size * 0.72, x + size, y + top);
-      ctx.bezierCurveTo(x + size, y, x, y, x, y + top);
+      const s = size;
+      ctx.moveTo(x, y + s * 0.35);
+      ctx.bezierCurveTo(x, y, x - s * 1.15, y, x - s * 1.15, y + s * 0.35);
+      ctx.bezierCurveTo(x - s * 1.15, y + s * 0.9, x, y + s * 1.25, x, y + s * 1.65);
+      ctx.bezierCurveTo(x, y + s * 1.25, x + s * 1.15, y + s * 0.9, x + s * 1.15, y + s * 0.35);
+      ctx.bezierCurveTo(x + s * 1.15, y, x, y, x, y + s * 0.35);
       ctx.fill();
-      ctx.stroke();
+      ctx.restore();
     }
 
     function getTextTargets(width, height) {
@@ -363,28 +364,31 @@
       const isMobile = width < 560;
       const lines = isMobile ? ['İyi Ki Varsın', 'Paytağım'] : ['İyi Ki Varsın Paytağım'];
       const fontSize = isMobile
-        ? Math.max(46, Math.floor(width * 0.135))
+        ? Math.max(44, Math.min(64, Math.floor(width * 0.13)))
         : Math.min(96, Math.floor(width * 0.075));
 
-      octx.fillStyle = '#fff';
-      octx.font = `900 ${fontSize}px 'Segoe UI', system-ui, sans-serif`;
+      octx.clearRect(0, 0, width, height);
+      octx.fillStyle = '#ffffff';
+      octx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
       octx.textAlign = 'center';
       octx.textBaseline = 'middle';
 
+      const centerY = height * 0.48;
       if (lines.length === 2) {
-        octx.fillText(lines[0], width / 2, height / 2 - fontSize * 0.72);
-        octx.fillText(lines[1], width / 2, height / 2 + fontSize * 0.72);
+        const gap = fontSize * 1.18;
+        octx.fillText(lines[0], width / 2, centerY - gap * 0.5);
+        octx.fillText(lines[1], width / 2, centerY + gap * 0.5);
       } else {
-        octx.fillText(lines[0], width / 2, height / 2);
+        octx.fillText(lines[0], width / 2, centerY);
       }
 
       const data = octx.getImageData(0, 0, width, height).data;
-      const step = isMobile ? 9 : 8;
+      const step = isMobile ? 7 : 8;
       const targets = [];
 
       for (let y = 0; y < height; y += step) {
         for (let x = 0; x < width; x += step) {
-          if (data[(y * width + x) * 4 + 3] > 160) {
+          if (data[(y * width + x) * 4 + 3] > 140) {
             targets.push({ x, y });
           }
         }
@@ -406,20 +410,20 @@
       heartFinale.classList.add('active');
       heartFinale.setAttribute('aria-hidden', 'false');
 
-      const palette = ['#ffffff', '#ffffff', '#ffffff'];
+      const palette = ['#ffffff'];
       const { targets, isMobile } = getTextTargets(w, h);
       const startX = w / 2;
-      const startY = h / 2;
+      const startY = h * 0.48;
 
-      hearts = targets.map((t, i) => {
+      hearts = targets.map((t) => {
         const angle = Math.random() * Math.PI * 2;
         const speed = 6 + Math.random() * 14;
         return {
           x: startX, y: startY,
           vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
           tx: t.x, ty: t.y,
-          size: isMobile ? 2.5 : 3.4,
-          color: palette[i % palette.length]
+          size: isMobile ? 3.8 : 4.2,
+          color: palette[0]
         };
       });
 
@@ -436,10 +440,10 @@
             p.x += p.vx; p.y += p.vy;
             p.vx *= 0.96; p.vy *= 0.96;
           } else {
-            p.x += (p.tx - p.x) * 0.11;
-            p.y += (p.ty - p.y) * 0.11;
+            p.x += (p.tx - p.x) * 0.12;
+            p.y += (p.ty - p.y) * 0.12;
           }
-          drawMiniHeart(p.x, p.y - p.size * 0.5, p.size, p.color);
+          drawMiniHeart(p.x, p.y - p.size * 0.6, p.size, p.color);
         }
 
         animId = requestAnimationFrame(animate);
