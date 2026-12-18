@@ -128,11 +128,11 @@
     .mini-actions { display: flex; gap: 6px; }
     .mini-btn { padding: 4px 10px; font-size: 0.76rem; border-radius: 6px; }
 
-    /* Tam opak, okunaklı beyaz kalp finali */
+    /* Tam opak, akıcı beyaz kalp finali */
     .heart-finale {
       position: fixed; inset: 0; z-index: 60;
-      background: radial-gradient(circle at center, #142019 0%, #070b09 100%);
-      opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
+      background: #090e0b;
+      opacity: 0; pointer-events: none; transition: opacity 0.28s ease;
     }
     .heart-finale.active { opacity: 1; pointer-events: auto; }
     #heartCanvas { width: 100%; height: 100%; display: block; }
@@ -332,18 +332,14 @@
 
     const heartFinale = document.getElementById('heartFinale');
     const canvas = document.getElementById('heartCanvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     const finaleCloseBtn = document.getElementById('finaleCloseBtn');
 
     let animId = null;
     let finaleTriggered = false;
     let hearts = [];
 
-    function drawMiniHeart(x, y, size, color) {
-      ctx.save();
-      ctx.fillStyle = color;
-      ctx.shadowColor = 'rgba(255, 255, 255, 0.35)';
-      ctx.shadowBlur = 4;
+    function drawMiniHeart(x, y, size) {
       ctx.beginPath();
       const s = size;
       ctx.moveTo(x, y + s * 0.35);
@@ -352,7 +348,6 @@
       ctx.bezierCurveTo(x, y + s * 1.25, x + s * 1.15, y + s * 0.9, x + s * 1.15, y + s * 0.35);
       ctx.bezierCurveTo(x + s * 1.15, y, x, y, x, y + s * 0.35);
       ctx.fill();
-      ctx.restore();
     }
 
     function getTextTargets(width, height) {
@@ -364,10 +359,9 @@
       const isMobile = width < 560;
       const lines = isMobile ? ['İyi Ki Varsın', 'Paytağım'] : ['İyi Ki Varsın Paytağım'];
       const fontSize = isMobile
-        ? Math.max(44, Math.min(64, Math.floor(width * 0.13)))
-        : Math.min(96, Math.floor(width * 0.075));
+        ? Math.max(44, Math.min(62, Math.floor(width * 0.128)))
+        : Math.min(94, Math.floor(width * 0.074));
 
-      octx.clearRect(0, 0, width, height);
       octx.fillStyle = '#ffffff';
       octx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
       octx.textAlign = 'center';
@@ -383,7 +377,7 @@
       }
 
       const data = octx.getImageData(0, 0, width, height).data;
-      const step = isMobile ? 7 : 8;
+      const step = 9;
       const targets = [];
 
       for (let y = 0; y < height; y += step) {
@@ -400,7 +394,7 @@
       if (finaleTriggered) return;
       finaleTriggered = true;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = window.innerWidth;
       const h = window.innerHeight;
       canvas.width = Math.floor(w * dpr);
@@ -410,40 +404,49 @@
       heartFinale.classList.add('active');
       heartFinale.setAttribute('aria-hidden', 'false');
 
-      const palette = ['#ffffff'];
       const { targets, isMobile } = getTextTargets(w, h);
       const startX = w / 2;
       const startY = h * 0.48;
+      const size = isMobile ? 4.1 : 4.5;
 
       hearts = targets.map((t) => {
         const angle = Math.random() * Math.PI * 2;
-        const speed = 6 + Math.random() * 14;
+        const speed = 11 + Math.random() * 18;
         return {
           x: startX, y: startY,
           vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-          tx: t.x, ty: t.y,
-          size: isMobile ? 3.8 : 4.2,
-          color: palette[0]
+          tx: t.x, ty: t.y
         };
       });
 
       const startTime = performance.now();
+      let lastTime = startTime;
 
       function animate(now) {
+        const dt = Math.min((now - lastTime) / 16.667, 2);
+        lastTime = now;
         const elapsed = now - startTime;
-        ctx.clearRect(0, 0, w, h);
 
-        const gathering = elapsed > 900;
+        ctx.fillStyle = '#090e0b';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = '#ffffff';
+        const gathering = elapsed > 620;
+        const pull = 1 - Math.pow(1 - 0.23, dt);
+        const damp = Math.pow(0.93, dt);
+
         for (let i = 0; i < hearts.length; i++) {
           const p = hearts[i];
           if (!gathering) {
-            p.x += p.vx; p.y += p.vy;
-            p.vx *= 0.96; p.vy *= 0.96;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vx *= damp;
+            p.vy *= damp;
           } else {
-            p.x += (p.tx - p.x) * 0.12;
-            p.y += (p.ty - p.y) * 0.12;
+            p.x += (p.tx - p.x) * pull;
+            p.y += (p.ty - p.y) * pull;
           }
-          drawMiniHeart(p.x, p.y - p.size * 0.6, p.size, p.color);
+          drawMiniHeart(p.x, p.y - size * 0.6, size);
         }
 
         animId = requestAnimationFrame(animate);
@@ -457,7 +460,8 @@
       if (animId) cancelAnimationFrame(animId);
       heartFinale.classList.remove('active');
       heartFinale.setAttribute('aria-hidden', 'true');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#090e0b';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       setTimeout(() => { finaleTriggered = false; }, 500);
     });
 
